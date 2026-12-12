@@ -88,7 +88,7 @@ ml/
 ### 2. ビーコンと受信機
 
 - ダミービーコン9台に `esp32/dummy_beacon.ino` を書き込み、`BEACON_NAME` を `Dummy-01`〜`Dummy-09` にそれぞれ変更します。ターゲット端末には `esp32/target_xiao.ino` を書き込みます。
-- 受信機4台に `esp32/Trilateration_Receiver_esp32.ino` を書き込みます。Wi-FiのSSID・パスワードと受信機番号は、SPIFFS上の `settings.txt`（`SSID:`、`PW:`、`M5NO:` の各行）から読み込む設計です（`settings.txt` の実物は残っていません）。送信先サーバーのホスト名とパスはスケッチ冒頭で設定します。
+- 受信機4台に `esp32/Trilateration_Receiver_esp32.ino` を書き込みます。Wi-FiのSSID・パスワードと受信機番号は、SPIFFS上の `settings.txt`（`SSID:`、`PW:`、`M5NO:` の各行）から読み込む設計です。送信先サーバーのホスト名とパスはスケッチ冒頭で設定します。
 
 ### 3. データ収集と学習
 
