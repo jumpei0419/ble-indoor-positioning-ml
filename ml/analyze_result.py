@@ -2,11 +2,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import os
 
-# --- ★★★ 設定エリア ★★★ ---
+# --- 設定エリア ---
 # 解析したいCSVファイル名
 CSV_FILE = 'experiment_result.csv'
 
-# 【重要】この実験を行った場所（正解のラベル）をここに書いてください
+# この実験を行った場所（正解のラベル）をここに書いてください
 # 例: (1,1)のマスで実験したなら '1,1'
 TRUE_LABEL = '1,1' 
 # ---------------------------
@@ -52,9 +52,7 @@ def analyze():
         if col_name not in df.columns:
             print(f"警告: {col_name} 列が見つかりません。")
             continue
-
-        # 正解と一致した行をカウント
-        # 文字列として比較するために .astype(str) を使用
+            
         correct_count = df[df[col_name].astype(str) == str(TRUE_LABEL)].shape[0]
         accuracy = (correct_count / total_samples) * 100
         
@@ -66,7 +64,6 @@ def analyze():
 
     # --- グラフ描画 ---
     try:
-        # 棒グラフを作成
         names = list(results.keys())
         values = list(results.values())
         
@@ -75,21 +72,19 @@ def analyze():
         
         plt.title(f'Accuracy Comparison (True Label: {TRUE_LABEL})')
         plt.ylabel('Accuracy (%)')
-        plt.ylim(0, 100) # 0%〜100%の範囲に固定
+        plt.ylim(0, 100)
         plt.grid(True, axis='y', linestyle='--', alpha=0.7)
 
-        # 棒の上に数値を表示
         for bar in bars:
             height = bar.get_height()
             plt.text(bar.get_x() + bar.get_width()/2., height + 1,
                      f'{height:.1f}%',
                      ha='center', va='bottom', fontsize=12, fontweight='bold')
 
-        # 保存
         out_png = 'analysis_result.png'
         plt.savefig(out_png)
         print(f"\nグラフを保存しました: {out_png}")
-        plt.show() # 画面に表示
+        plt.show()
 
     except Exception as e:
         print(f"グラフ描画エラー: {e}")
