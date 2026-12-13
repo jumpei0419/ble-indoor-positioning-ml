@@ -7,7 +7,7 @@ import os
 CSV_FILE = 'advanced_fingerprints.csv'
 TARGET_ID = 'PicoW-Target'
 
-# ★ どのラベル（座標）に、どのダミービーコンが置かれているかの対応表
+# どのラベル（座標）に、どのダミービーコンが置かれているかの対応表
 # 例: '1,1' の場所には 'Dummy-01' が置かれている
 LOCATION_MAPPING = {
     '1,1': 'Dummy-01',
@@ -31,23 +31,18 @@ def analyze_variance():
 
     df = pd.read_csv(CSV_FILE)
     
-    # 欠損値（-100）は解析に悪影響を与えるため、計算から除外するか補完する
-    # 今回は純粋な電波の比較のため、-100のデータは一旦除外して比較します
     df = df.replace(-100, np.nan)
 
-    all_diffs = [] # 全体の乖離の平均を出すためのリスト
+    all_diffs = [] 
 
     print("=== 同じ場所における ターゲット vs ダミー の平均RSSI乖離 ===")
     print(f"{'Label':<6} | {'Dummy ID':<10} | {'Rx1差':<6} | {'Rx2差':<6} | {'Rx3差':<6} | {'Rx4差':<6} | {'平均乖離'}")
     print("-" * 65)
 
-    # グラフ描画用のデータ保存リスト
     plot_data = []
     labels_list = []
 
-    # 各座標ごとにデータを抽出して比較
     for label, dummy_id in LOCATION_MAPPING.items():
-        # その座標で測定したデータのみを抽出
         df_loc = df[df['label'].astype(str) == label]
         
         if df_loc.empty:
@@ -56,18 +51,15 @@ def analyze_variance():
         diffs = []
         rx_diff_strs = []
 
-        # Rx1 から Rx4 までの比較
         for i in range(1, 5):
             target_col = f"{TARGET_ID}_Rx{i}"
             dummy_col = f"{dummy_id}_Rx{i}"
 
             if target_col in df_loc.columns and dummy_col in df_loc.columns:
-                # それぞれの平均RSSIを計算（NaNは無視）
                 target_mean = df_loc[target_col].mean()
                 dummy_mean = df_loc[dummy_col].mean()
                 
                 if pd.notna(target_mean) and pd.notna(dummy_mean):
-                    # 絶対値で「どれくらいズレているか」を計算
                     diff = abs(target_mean - dummy_mean)
                     diffs.append(diff)
                     rx_diff_strs.append(f"{diff:.1f}")
@@ -76,7 +68,6 @@ def analyze_variance():
             else:
                 rx_diff_strs.append("N/A")
 
-        # その場所での平均乖離
         if diffs:
             avg_diff = np.mean(diffs)
             all_diffs.append(avg_diff)
@@ -88,7 +79,7 @@ def analyze_variance():
     print("-" * 65)
     if all_diffs:
         overall_diff = np.mean(all_diffs)
-        print(f"★ 全体の平均乖離 (個体差の平均): 約 {overall_diff:.1f} dBm")
+        print(f" 全体の平均乖離 (個体差の平均): 約 {overall_diff:.1f} dBm")
         print("-> 近接性方式では、この差が『位置のズレ』として直接影響します。")
 
     # --- グラフ描画（箱ひげ図） ---
