@@ -3,10 +3,9 @@
 #include <BLEServer.h>
 #include <BLEAdvertising.h>
 
-// ターゲットビーコン名（受信機はこの名前でターゲットを識別する）
+// ターゲットビーコン名
 const char* BEACON_NAME = "PicoW-Target";
 
-// LEDピン番号 (XIAO ESP32C3の場合は 21 ですが、D10などの表記で動かない場合は確認してください)
 #define LED_PIN 21
 
 BLEAdvertising *pAdvertising;
@@ -19,15 +18,13 @@ void setup() {
   // BLE初期化
   BLEDevice::init(BEACON_NAME);
 
-  // 送信電力の設定
-  // ESP_PWR_LVL_P9 (+9dBm)
   esp_ble_tx_power_set(ESP_BLE_PWR_TYPE_ADV, ESP_PWR_LVL_P9);
 
   pAdvertising = BLEDevice::getAdvertising();
 
   BLEAdvertisementData oAdvertisementData = BLEAdvertisementData();
   oAdvertisementData.setFlags(0x06); // General Discoverable Mode
-  oAdvertisementData.setName(BEACON_NAME); // ★ここで名前が発信されます
+  oAdvertisementData.setName(BEACON_NAME);
 
   pAdvertising->setAdvertisementData(oAdvertisementData);
   BLEDevice::startAdvertising();
@@ -36,7 +33,6 @@ void setup() {
 }
 
 void loop() {
-  // 動作していることがわかるようにLEDをチカチカさせる
   digitalWrite(LED_PIN, LOW);  // XIAOはLOWで点灯
   delay(100);
   digitalWrite(LED_PIN, HIGH); // HIGHで消灯
