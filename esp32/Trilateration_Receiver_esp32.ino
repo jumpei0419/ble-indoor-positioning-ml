@@ -7,11 +7,9 @@
 #include <SPIFFS.h>
 
 // --- グローバル変数 ---
-const char* host = "192.168.200.1"; // ★ここにサーバーのIPを入れてください
-const char* path = "/factory/receive_rssi.php"; // ★修正したPHPのパス
+const char* host = ""; // ここにサーバーのIPを入れてください
+const char* path = "/factory/receive_rssi.php"; // PHPのパス
 
-// 探したいデバイス名の条件（前方一致で判定します）
-// "Dummy-" で始まるものと、ターゲット名を含む
 const char* targetNamePrefix = "Dummy-";
 const char* targetExactName = "PicoW-Target";
 
@@ -22,12 +20,10 @@ struct {
 } settings;
 
 BLEScan* pBLEScan;
-// データが見つかったら一時保存する変数
 String foundBeaconName = "";
 int foundRssi = 0;
 bool newDataAvailable = false;
 
-// --- settings.txtから設定を読み込む関数 ---
 void loadSettings() {
   if (!SPIFFS.begin(true)) { Serial.println("SPIFFS Mount Failed"); return; }
   File file = SPIFFS.open("/settings.txt", "r");
@@ -43,7 +39,6 @@ void loadSettings() {
   Serial.printf("Settings Loaded: M5NO=%d, SSID=%s\n", settings.m5Number, settings.ssid.c_str());
 }
 
-// --- Wi-Fiに接続する関数 ---
 void connectToWiFi() {
   WiFi.begin(settings.ssid.c_str(), settings.password.c_str());
   Serial.print("Connecting to WiFi...");
@@ -61,8 +56,6 @@ void connectToWiFi() {
   Serial.printf("XIAO ESP32-C3 #%d\n", settings.m5Number);
 }
 
-// --- ★★★ 修正箇所：サーバーにデータを送信する関数 ★★★ ---
-// 引数に beaconName を追加しました
 void sendDataToServer(int rssi, String beaconName) {
   if (WiFi.status() != WL_CONNECTED) {
     Serial.println("WiFi Disconnected. Cannot send data.");
@@ -70,7 +63,6 @@ void sendDataToServer(int rssi, String beaconName) {
   }
   
   HTTPClient http;
-  // URLに &mac=名前 を追加して送信します
   String url = "http://" + String(host) + String(path) +
                "?receiver_id=" + String(settings.m5Number) +
                "&rssi=" + String(rssi) +
@@ -89,17 +81,13 @@ void sendDataToServer(int rssi, String beaconName) {
   http.end();
 }
 
-// --- BLEスキャン結果のコールバッククラス ---
 class MyAdvertisedDeviceCallbacks : public BLEAdvertisedDeviceCallbacks {
   void onResult(BLEAdvertisedDevice advertisedDevice) {
     if (advertisedDevice.haveName()) {
       String name = advertisedDevice.getName().c_str();
       
-      // 名前が「PicoW-Target」または「Dummy-」で始まる場合のみ反応する
       if (name == targetExactName || name.startsWith(targetNamePrefix)) {
         
-        // 見つけたデータを即座に送信（またはメインループに渡す）
-        // ここではシンプルに見つけるたびに送信します
         Serial.printf("Found: %s (%d)\n", name.c_str(), advertisedDevice.getRSSI());
         sendDataToServer(advertisedDevice.getRSSI(), name);
       }
@@ -130,12 +118,9 @@ void loop() {
     connectToWiFi();
   }
 
-  // スキャン開始 (1秒間スキャン)
-  // コールバック関数(onResult)の中で送信まで行います
   pBLEScan->start(1, false); 
   
-  // バッファクリア
   pBLEScan->clearResults();
   
-  delay(100); // 少し休憩
+  delay(100);
 }
