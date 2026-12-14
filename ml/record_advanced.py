@@ -11,7 +11,7 @@ OUTPUT_FILE = 'advanced_fingerprints.csv'
 SAMPLES_PER_POINT = 30  # 1カ所あたりのデータ数
 
 TARGET_ID = 'PicoW-Target'
-# ★ダミービーコンのIDリスト（順番を変えないでください）
+# ダミービーコンのIDリスト（順番を変えないでください）
 DUMMY_IDS = [
     'Dummy-01', 'Dummy-02', 'Dummy-03', 
     'Dummy-04', 'Dummy-05', 'Dummy-06', 
